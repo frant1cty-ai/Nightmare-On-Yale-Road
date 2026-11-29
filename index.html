@@ -1032,7 +1032,7 @@ function makeEnemy(kind, x, z) {
   e.armL = limb(0.2, 0.78, 0.2, cloth, fem ? -0.42 : -0.47, 1.68, 0); box(0.17, 0.18, 0.17, skin, 0, -0.84, 0, false, e.armL);
   e.armR = limb(0.2, 0.78, 0.2, cloth, fem ? 0.42 : 0.47, 1.68, 0);  box(0.17, 0.18, 0.17, skin, 0, -0.84, 0, false, e.armR);
   box(0.215, 0.1, 0.215, M({ color: 0x8a1010 }), 0, -0.25, 0, false, e.armL);              // red gang armband
-  const wand = new THREE.Group(); wand.position.set(0, -0.86, 0.05); wand.scale.setScalar(1.4); e.armL.add(wand);
+  const wand = new THREE.Group(); wand.position.set(0, -0.86, 0.05); wand.scale.setScalar(1.2); e.armL.add(wand);
   const stem = new THREE.Mesh(wandStemGeo, wandMat); stem.position.z = 0.16;
   const bulb = new THREE.Mesh(wandBulbGeo, wandMat); bulb.position.z = 0.4;
   stem.userData = bulb.userData = { enemy: e }; stem.renderOrder = bulb.renderOrder = 2; wand.add(stem, bulb);
