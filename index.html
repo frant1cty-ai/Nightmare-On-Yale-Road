@@ -1032,10 +1032,12 @@ function makeEnemy(kind, x, z) {
   e.armL = limb(0.2, 0.78, 0.2, cloth, fem ? -0.42 : -0.47, 1.68, 0); box(0.17, 0.18, 0.17, skin, 0, -0.84, 0, false, e.armL);
   e.armR = limb(0.2, 0.78, 0.2, cloth, fem ? 0.42 : 0.47, 1.68, 0);  box(0.17, 0.18, 0.17, skin, 0, -0.84, 0, false, e.armR);
   box(0.215, 0.1, 0.215, M({ color: 0x8a1010 }), 0, -0.25, 0, false, e.armL);              // red gang armband
+  if (Math.random() < 0.6) {                                                             // only ~60% of enemies carry the wand
   const wand = new THREE.Group(); wand.position.set(0, -0.86, 0.05); wand.scale.setScalar(1.2); e.armL.add(wand);
   const stem = new THREE.Mesh(wandStemGeo, wandMat); stem.position.z = 0.16;
   const bulb = new THREE.Mesh(wandBulbGeo, wandMat); bulb.position.z = 0.4;
   stem.userData = bulb.userData = { enemy: e }; stem.renderOrder = bulb.renderOrder = 2; wand.add(stem, bulb);
+  }
   const grip = M({ color: 0x141414 });
   if (L.weapon === 'knife') { box(0.05, 0.06, 0.13, grip, 0, -0.86, 0.08, false, e.armR); box(0.02, 0.07, 0.28, metalMat, 0, -0.86, 0.28, false, e.armR); }
   else if (L.weapon === 'bigknife') { box(0.06, 0.07, 0.16, grip, 0, -0.86, 0.1, false, e.armR); box(0.04, 0.16, 0.03, metalMat, 0, -0.86, 0.19, false, e.armR); box(0.025, 0.11, 0.5, metalMat, 0, -0.86, 0.45, false, e.armR); }
