@@ -966,6 +966,47 @@ const metalMat = new THREE.MeshPhongMaterial({ color: 0x6d7075, specular: 0x9999
 const wandMat = new THREE.MeshPhongMaterial({ color: 0xc8d1db, emissive: 0x3a4250, specular: 0xffffff, shininess: 90, transparent: true, opacity: 0.45, depthWrite: false });
 const wandStemGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.42, 10).rotateX(Math.PI / 2);
 const wandBulbGeo = new THREE.SphereGeometry(0.085, 16, 12);
+// shopping cart, pushed by ~40% of enemies: wire-mesh basket, red handle, four casters
+const cartMeshTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d');
+  k.strokeStyle = '#c9ced4'; k.lineWidth = 3;
+  for (let i = 2; i < 64; i += 12) { k.beginPath(); k.moveTo(i, 0); k.lineTo(i, 64); k.moveTo(0, i); k.lineTo(64, i); k.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+})();
+const cartWireMat = new THREE.MeshPhongMaterial({ map: cartMeshTex, alphaTest: 0.5, transparent: true, side: THREE.DoubleSide, color: 0xaab0b8, specular: 0x888888, shininess: 50 });
+const cartFrameMat = new THREE.MeshPhongMaterial({ color: 0x9a9fa6, specular: 0xaaaaaa, shininess: 60 });
+const cartGripMat = new THREE.MeshPhongMaterial({ color: 0xb3171b, shininess: 30 });
+const cartWheelMat = new THREE.MeshPhongMaterial({ color: 0x151515, shininess: 5 });
+function makeCart() {
+  const c = new THREE.Group();
+  const W = 0.62, Z0 = 0.74, Z1 = 1.42, Y0 = 0.52, Y1 = 1.0, L = Z1 - Z0, H = Y1 - Y0;
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.raycast = () => {}; c.add(m); return m; };
+  const panel = (w, h, rep1, rep2) => { const g = new THREE.PlaneGeometry(w, h); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rep1, uv.getY(i) * rep2); return g; };
+  // mesh walls and floor
+  add(panel(L, H, L * 7, H * 7), cartWireMat, -W / 2, (Y0 + Y1) / 2, (Z0 + Z1) / 2).rotation.y = Math.PI / 2;
+  add(panel(L, H, L * 7, H * 7), cartWireMat, W / 2, (Y0 + Y1) / 2, (Z0 + Z1) / 2).rotation.y = Math.PI / 2;
+  add(panel(W, H, W * 7, H * 7), cartWireMat, 0, (Y0 + Y1) / 2, Z0);
+  add(panel(W, H, W * 7, H * 7), cartWireMat, 0, (Y0 + Y1) / 2, Z1);
+  add(panel(W, L, W * 7, L * 7), cartWireMat, 0, Y0, (Z0 + Z1) / 2).rotation.x = -Math.PI / 2;
+  // top rim and corner posts
+  const bar = 0.025;
+  add(new THREE.BoxGeometry(W + bar, bar, bar), cartFrameMat, 0, Y1, Z0); add(new THREE.BoxGeometry(W + bar, bar, bar), cartFrameMat, 0, Y1, Z1);
+  add(new THREE.BoxGeometry(bar, bar, L), cartFrameMat, -W / 2, Y1, (Z0 + Z1) / 2); add(new THREE.BoxGeometry(bar, bar, L), cartFrameMat, W / 2, Y1, (Z0 + Z1) / 2);
+  for (const x of [-W / 2, W / 2]) for (const z of [Z0, Z1]) add(new THREE.BoxGeometry(bar, H, bar), cartFrameMat, x, (Y0 + Y1) / 2, z);
+  // handle: uprights rising from the back corners, red grip across
+  for (const x of [-W / 2, W / 2]) { const u = add(new THREE.BoxGeometry(bar, bar, 0.12), cartFrameMat, x, Y1 + 0.03, Z0 - 0.05); u.rotation.x = 0.5; }
+  const grip = add(new THREE.CylinderGeometry(0.03, 0.03, W + 0.06, 8), cartGripMat, 0, Y1 + 0.06, Z0 - 0.1); grip.rotation.z = Math.PI / 2;
+  // chassis: side rails down to the casters, lower tray
+  for (const x of [-W / 2 + 0.04, W / 2 - 0.04]) {
+    const leg = add(new THREE.BoxGeometry(bar, Y0 - 0.1, bar), cartFrameMat, x, (Y0 + 0.1) / 2, Z0 + 0.04); leg.rotation.x = -0.15;
+    add(new THREE.BoxGeometry(bar, bar, L), cartFrameMat, x, 0.14, (Z0 + Z1) / 2);
+    add(new THREE.BoxGeometry(bar, Y0 - 0.14, bar), cartFrameMat, x, (Y0 + 0.14) / 2, Z1 - 0.04);
+  }
+  add(panel(W - 0.08, L - 0.1, 5, 5), cartWireMat, 0, 0.16, (Z0 + Z1) / 2).rotation.x = -Math.PI / 2;
+  const wheelGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12);
+  for (const x of [-W / 2 + 0.05, W / 2 - 0.05]) for (const z of [Z0 + 0.06, Z1 - 0.06]) add(wheelGeo, cartWheelMat, x, 0.06, z).rotation.z = Math.PI / 2;
+  return c;
+}
 const rustMat = new THREE.MeshPhongMaterial({ color: 0x5a3a22, shininess: 10 });
 const SKIN = [0xe2b48e, 0xc89068, 0x9a6544, 0x6e4630, 0xf0caa6, 0xb27a52];
 const LOOK = {
@@ -1048,10 +1089,11 @@ function makeEnemy(kind, x, z) {
     box(0.08, 0.07, 0.08, grip, 0, -1.18, 0.02, false, e.armR);
     e.nozzle = new THREE.Object3D(); e.nozzle.position.set(0, -1.24, 0.02); e.armR.add(e.nozzle);
   }
+  if (Math.random() < 0.4) { e.cart = makeCart(); g.add(e.cart); }        // ~40% push a shopping cart
   body.rotation.x = e.lean;
   g.scale.setScalar(T.scale * (fem ? 0.95 : 1));
   g.position.set(x, 0, z);
-  e.r = 0.42 * T.scale;
+  e.r = (e.cart ? 0.55 : 0.42) * T.scale;
   scene.add(g);
   enemies.push(e);
   return e;
@@ -1185,6 +1227,7 @@ function startReload() {
 }
 function killEnemy(e, head) {
   e.alive = false; e.dead = 0;
+  if (e.cart) scene.attach(e.cart);                                      // the cart is left behind
   const pts = e.T.score + (head ? 50 : 0);
   player.score += pts;
   sfx.kill();
@@ -1371,7 +1414,8 @@ function update(dt) {
       e.phase += dt * e.T.speed * 3;
       const s = Math.sin(e.phase) * 0.6;
       e.legL.rotation.x = s * e.limp; e.legR.rotation.x = -s;
-      e.armL.rotation.x = -s * 0.6 - 0.2; e.armR.rotation.x = s * 0.4 - 0.5;
+      if (e.cart) { e.armL.rotation.x = e.armR.rotation.x = -0.75 - e.lean + s * 0.05; }   // hands on the cart handle
+      else { e.armL.rotation.x = -s * 0.6 - 0.2; e.armR.rotation.x = s * 0.4 - 0.5; }
       e.body.rotation.z = Math.sin(e.phase) * 0.09 * (1.2 - e.limp);
       e.body.position.y = Math.abs(Math.sin(e.phase)) * 0.05;
     } else {
@@ -1413,7 +1457,7 @@ function update(dt) {
     const d = Math.hypot(dx, dz), min = a.r + PR + 0.25;
     if (d > 0.001 && d < min) { a.g.position.x += dx / d * (min - d); a.g.position.z += dz / d * (min - d); }
   }
-  enemies = enemies.filter(e => { if (!e.alive && e.dead > 1.6) { scene.remove(e.g); return false; } return true; });
+  enemies = enemies.filter(e => { if (!e.alive && e.dead > 1.6) { scene.remove(e.g); if (e.cart) scene.remove(e.cart); return false; } return true; });
 
   // pickups
   pickups = pickups.filter(pk => {
